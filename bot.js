@@ -4,10 +4,11 @@ function createBot() {
   const bot = mineflayer.createBot({
     host: 'skeppysmp.net',
     port: 25565,
-    username: process.env.fynn.seidlitz@icloud.com,
+    username: process.env.MC_EMAIL,   // ← Umgebungsvariable in Railway setzen
     auth: 'microsoft',
     version: '1.21.4',
-    checkTimeoutInterval: 60000
+    checkTimeoutInterval: 60000,
+    profilesFolder: './cache'         // ← Session-Cache speichern
   });
 
   bot.once('spawn', () => {
@@ -27,6 +28,7 @@ function createBot() {
 
   bot.on('kicked', (reason) => {
     console.log('⚠️ Kicked:', reason);
+    setTimeout(() => process.exit(1), 5000);
   });
 
   bot.on('error', (err) => {
@@ -34,12 +36,19 @@ function createBot() {
   });
 
   bot.on('end', () => {
-    console.log('⚠️ Disconnected — restarting');
-    setTimeout(() => process.exit(1), 5000);
+    console.log('⚠️ Disconnected — restarting in 10s');
+    setTimeout(() => process.exit(1), 10000);
   });
 }
 
 createBot();
 
-process.on('uncaughtException', () => process.exit(1));
-process.on('unhandledRejection', () => process.exit(1));
+process.on('uncaughtException', (err) => {
+  console.log('❌ Uncaught Exception:', err.message);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.log('❌ Unhandled Rejection:', reason);
+  process.exit(1);
+});
